@@ -1,2 +1,5 @@
 title: "学習メモ"
 theme: jekyll-theme-minimal
+
+# これを追加
+render_with_liquid: false
