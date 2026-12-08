@@ -1,3 +1,7 @@
+---
+title: 学習メモ
+---
+
 # Laravel・Rails・Django・Next.js・Laravel Rust・Laravel Go・Spring Boot 学習メモ（並行学習）
 
 WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ記録です。**まず「早見表」を見て、細かい点は各モジュールで確認する**使い方を想定しています。
