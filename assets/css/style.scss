@@ -5,93 +5,94 @@
 
 /* ========== レイアウト：横幅を広めに維持 ========== */
 .wrapper {
-  max-width: 1200px;
-  width: 95%;
+  max-width: 1200px !important;
+  width: 95% !important;
+}
+
+section {
+  width: auto !important;
+  float: none !important;
+  max-width: 100% !important;
 }
 
 /* ========== テーブルに罫線を追加 ========== */
+section table,
+.wrapper table,
 table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 1.5em 0;
-  overflow-x: auto;
-  display: block; /* 広い表で横スクロール可能に */
+  border-collapse: collapse !important;
+  width: 100% !important;
+  margin: 1.5em 0 !important;
+  overflow-x: auto !important;
+  display: table !important;
 }
 
+section th,
+section td,
+.wrapper th,
+.wrapper td,
 th,
 td {
-  border: 1px solid #ccc;
-  padding: 8px 12px;
-  text-align: left;
-  vertical-align: top;
+  border: 1px solid #999 !important;
+  padding: 8px 12px !important;
+  text-align: left !important;
+  vertical-align: top !important;
 }
 
+section th,
+.wrapper th,
 th {
-  background-color: #f0f0f0;
-  font-weight: 600;
-  border-bottom: 2px solid #999;
+  background-color: #f0f0f0 !important;
+  font-weight: 600 !important;
+  border-bottom: 2px solid #666 !important;
 }
 
+section tr:nth-child(even) td,
+.wrapper tr:nth-child(even) td,
 tr:nth-child(even) td {
-  background-color: #fafafa;
+  background-color: #fafafa !important;
 }
 
 /* ========== コードを「コード」とわかるように ========== */
-/* インラインコード */
 code {
-  background-color: #f4f4f4;
-  border: 1px solid #e0e0e0;
-  border-radius: 3px;
-  padding: 0.15em 0.4em;
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  font-size: 0.9em;
+  background-color: #f4f4f4 !important;
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 3px !important;
+  padding: 0.15em 0.4em !important;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace !important;
+  font-size: 0.9em !important;
 }
 
-/* コードブロック */
-pre {
-  background-color: #f6f8fa !important;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-  padding: 16px;
-  overflow-x: auto;
-  line-height: 1.45;
-  margin: 1.2em 0;
-}
-
-pre code {
-  background: transparent !important;
-  border: none;
-  padding: 0;
-  font-size: 0.875em;
-  color: inherit;
-}
-
-/* Rouge / highlight 対応 */
+pre,
 .highlight {
-  background: #f6f8fa;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-  margin: 1.2em 0;
-  overflow-x: auto;
+  background-color: #f6f8fa !important;
+  border: 1px solid #d0d7de !important;
+  border-radius: 6px !important;
+  padding: 16px !important;
+  overflow-x: auto !important;
+  line-height: 1.45 !important;
+  margin: 1.2em 0 !important;
 }
 
-.highlight pre {
+pre code,
+.highlight pre,
+.highlight code {
   background: transparent !important;
-  border: none;
-  margin: 0;
-  padding: 16px;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 0.875em !important;
+  color: inherit !important;
 }
 
 /* モバイル */
 @media screen and (max-width: 960px) {
   .wrapper {
-    width: 100%;
-    padding: 0 12px;
+    width: 100% !important;
+    padding: 0 12px !important;
   }
   table {
-    font-size: 0.9em;
+    font-size: 0.9em !important;
   }
   th, td {
-    padding: 6px 8px;
+    padding: 6px 8px !important;
   }
 }
