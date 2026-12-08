@@ -2,6 +2,14 @@
 title: 学習メモ
 ---
 
+<style>
+table { border-collapse: collapse !important; width: 100% !important; margin: 1.2em 0 !important; }
+th, td { border: 1px solid #888 !important; padding: 8px 12px !important; text-align: left !important; }
+th { background: #f0f0f0 !important; font-weight: 600 !important; }
+pre { background: #f6f8fa !important; border: 1px solid #ccc !important; border-radius: 6px !important; padding: 12px 14px !important; overflow-x: auto !important; }
+code { background: #f0f3f6 !important; padding: 0.15em 0.35em !important; border-radius: 4px !important; }
+pre code { background: transparent !important; border: none !important; padding: 0 !important; }
+</style>
 # Laravel・Rails・Django・Next.js・Laravel Rust・Laravel Go・Spring Boot 学習メモ（並行学習）
 
 WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ記録です。**まず「早見表」を見て、細かい点は各モジュールで確認する**使い方を想定しています。
