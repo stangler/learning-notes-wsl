@@ -30,7 +30,7 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build with Jekyll
         run: |
-          gem install jekyll
+          gem install jekyll jekyll-theme-minimal
           jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
