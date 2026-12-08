@@ -18,8 +18,6 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 
 ## 目次
 
-## 目次
-
 - [進捗](#進捗)
 - [0. 早見表（まずここだけ）](#0-早見表まずここだけ)
 - [モジュール1：環境構築と全体像](#モジュール1環境構築と全体像)
@@ -40,7 +38,8 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 |5 Eloquent基礎（モデルと公開スコープ）|✅|✅|✅|✅|✅|✅|✅|
 |6 （次の課題）|⬜|⬜|⬜|⬜|⬜|⬜|⬜|
 
-> [!note] 追記のしかた
+> **ノート：追記のしかた**
+>
 > 新しいモジュールは、「つまずき早見表」の**手前**に `## モジュールN：…` として追加する。あわせて、この「進捗」の表、目次、早見表（コマンド・テンプレートなど）も更新する。
 
 ---
@@ -139,10 +138,12 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 |削除|`$user->delete()`|`user.destroy`|`user.delete()`|なし|`user.delete().await?`|`model.Delete(ctx, &user)`|`userRepository.deleteById(id)`|
 |件数|`User::count()`|`User.count`|`User.objects.count()`|`users.length`|`User::query().count().await?`|`model.Query[models.User]().Count(ctx)`|`userRepository.count()`|
 
-> [!warning] Rust・Go・Spring Boot には tinker のような対話環境がありません
+> **注意：Rust・Go・Spring Boot には tinker のような対話環境がありません**
+>
 > Rust・Go は **コンソールコマンド `user:tinker` として書いて実行**。Spring Boot は **`CommandLineRunner` コンポーネントとして実行**しました。
 
-> [!warning] パスワードの扱いが違います
+> **注意：パスワードの扱いが違います**
+>
 > Laravel は `bcrypt()` を自分で呼ぶ、Rust は `create!` が**自動でハッシュ化**、Go・Spring Boot・Rails・Next.js は**ハッシュ化されない**（今回の使い捨て行は平文のまま）。
 
 ---
@@ -815,7 +816,8 @@ spring.jpa.hibernate.ddl-auto=create-drop
 |PUT / PATCH|`/articles/{id}`|`update`|`update`|`update`|`app/api/articles/[id]/route.ts`（PUT）|`articles::update`|`articles.Update`|`update()`|
 |DELETE|`/articles/{id}`|`destroy`|`destroy`|`destroy`|`app/api/articles/[id]/route.ts`（DELETE）|`articles::destroy`|`articles.Destroy`|`destroy()`|
 
-> [!tip] 覚え方
+> **ヒント：覚え方**
+>
 > Laravel・Django の `create`/`store` が、Rails では `new`/`create` に対応する（名前が1つずれる）。
 
 ### 2-3. 7 ルートの URL とルート名（Laravel / Rails / Django / Go）
@@ -1515,10 +1517,12 @@ public class ArticleController {
 |部分テンプレート|`@include`|`render "partial"`|`{% include %}`|コンポーネントを import|`{% include %}`|`{{template "name" .}}`|`th:replace="~{...}"`|
 |リンク（URL 生成）|`route('articles.show', $id)`|`article_path(id)`|`{% url "articles:show" article.id %}`|`<Link href>`|`route("articles::show", article)`|`route "articles.show" "article" .ID`|`th:href="@{/articles/{id}(id=${article.id})}"`|
 
-> [!tip] 覚え方
+> **ヒント：覚え方**
+>
 > エスケープなしは名前が**危険を示す**（`raw` / `dangerouslySet...` / `safe` / `{!! !!}` / `template.HTML` / `th:utext`）。普通に出力すれば安全、わざわざ書いたときだけ解除される。
 
-> [!warning] 自動エスケープが基本
+> **注意：自動エスケープが基本**
+>
 > 7 つとも、**自動エスケープが基本**。信頼できる HTML にだけエスケープ解除を使う。
 
 ### 3-3. 動作確認
@@ -2208,7 +2212,8 @@ resources/views/
 handlers/articles/articles.go ハンドラ
 ```
 
-> [!tip] ビューの登録は不要
+> **ヒント：ビューの登録は不要**
+>
 > `resources/resources.go` が `//go:embed views` で `views` 以下を丸ごと埋め込むため、ビューは**ファイルを置くだけ**で使える（登録不要）。
 
 #### レイアウト（`layouts/app.html`）
@@ -2479,7 +2484,8 @@ public String show(@PathVariable Integer id, Model model) {
 3. エラーメッセージを日本語にする
 4. 4パターン（空送信・title 101文字・title 100文字ちょうど・正常値）で確認する
 
-> [!note] 保存処理は未実装
+> **ノート：保存処理は未実装**
+>
 > 記事はまだ DB に保存していないので、検証OKのときは従来どおりのレスポンス（「記事を保存しました」など）を返すだけ。Rails だけは `validates` をモデルに書く都合で `Article` モデルとテーブルを作った。
 
 ### 4-1. 仕組みの比較
@@ -3335,7 +3341,8 @@ public Object store(
 4. 管理用の全件一覧（公開状態のバッジ付き）、編集画面、一覧画面での `map` / `filter` の例
 5. 3グループのテスト（作成・更新・削除 / 公開スコープ / マスアサインメント）と、ブラウザでの確認
 
-> [!note] 前提の違い
+> **ノート：前提の違い**
+>
 > モジュール4までは、記事は配列のハードコードだった（Rails だけ `articles` テーブルがあった）。このモジュールで、Rails 以外は `articles` テーブルを新しく作った。Rails は `published_at` 列を足しただけ。
 
 ### 5-1. 仕組みの比較
@@ -3378,7 +3385,8 @@ public Object store(
 - 現在時刻の固定は、Rails が `travel_to`、Django が `timezone.now()` の固定、Rust・Go・Spring Boot が引数 `now`（Spring Boot は加えて `Clock` の Bean を差し替え）
 - 確認後は、開発サーバーを止め、確認で作った記事が入った DB を元に戻す。Rust・Go は `database/database.sqlite` が追跡対象なので `git restore` で戻す
 
-> [!note] この章のコードは抜粋
+> **ノート：この章のコードは抜粋**
+>
 > モデル・スコープ・マスアサインメントの部分だけを載せている。CSS、テンプレート、テストコード、一覧画面の全文は、各リポジトリの README の「5. …」を参照。
 
 ---
