@@ -1,5 +1,8 @@
 title: "学習メモ"
 theme: jekyll-theme-minimal
 
-# これを追加
-render_with_liquid: false
+defaults:
+  - scope:
+      path: ""
+    values:
+      render_with_liquid: false
