@@ -10,9 +10,9 @@ pre { background: #f6f8fa !important; border: 1px solid #ccc !important; border-
 code { background: #f0f3f6 !important; padding: 0.15em 0.35em !important; border-radius: 4px !important; }
 pre code { background: transparent !important; border: none !important; padding: 0 !important; }
 </style>
-# Laravel・Rails・Django・Next.js・Laravel Rust・Laravel Go・Spring Boot 学習メモ（並行学習）
+# Laravel・Rails・Django・Next.js・Laravel Rust・Laravel Go・Spring Boot・Next.js + Go 学習メモ（並行学習）
 
-WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ記録です。**まず「早見表」を見て、細かい点は各モジュールで確認する**使い方を想定しています。
+WSL2（Ubuntu）上で、8つのフレームワークを同じ課題で学んだ記録です。**まず「早見表」を見て、細かい点は各モジュールで確認する**使い方を想定しています。
 
 |略称|正式な呼び方|言語|
 |---|---|---|
@@ -23,6 +23,11 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 |Rust|Laravel for Rust（ベータ）|Rust|
 |Go|Laravel for Go（ベータ）|Go|
 |Spring Boot|Spring Boot|Java|
+|Next.js+Go|Next.js + Go Route Handlers（実験的機能）|TypeScript（画面）+ Go（API）|
+
+> **ノート：表記について**
+>
+> 「Go」は Laravel for Go（ベータ）を指す。Next.js の API を Go（`route.go`）で書く実験的機能は「Next.js+Go」（リポジトリは `nextjs-go-wsl`）と書く。
 
 ## 目次
 
@@ -37,14 +42,14 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 
 ## 進捗
 
-|モジュール|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|1 環境構築と全体像|✅|✅|✅|✅|✅|✅|✅|
-|2 ルーティングとコントローラ|✅|✅|✅|✅|✅|✅|✅|
-|3 ビュー・テンプレート|✅|✅|✅|✅|✅|✅|✅|
-|4 バリデーションとフォーム|✅|✅|✅|✅|✅|✅|✅|
-|5 Eloquent基礎（モデルと公開スコープ）|✅|✅|✅|✅|✅|✅|✅|
-|6 （次の課題）|⬜|⬜|⬜|⬜|⬜|⬜|⬜|
+|モジュール|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|1 環境構築と全体像|✅|✅|✅|✅|✅|✅|✅|✅|
+|2 ルーティングとコントローラ|✅|✅|✅|✅|✅|✅|✅|✅|
+|3 ビュー・テンプレート|✅|✅|✅|✅|✅|✅|✅|✅|
+|4 バリデーションとフォーム|✅|✅|✅|✅|✅|✅|✅|✅|
+|5 Eloquent基礎（モデルと公開スコープ）|✅|✅|✅|✅|✅|✅|✅|✅|
+|6 （次の課題）|⬜|⬜|⬜|⬜|⬜|⬜|⬜|⬜|
 
 > **ノート：追記のしかた**
 >
@@ -66,52 +71,54 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 |Go|Laravel の使い心地のまま Go で書く。コンパイルが速く、構文が素直|
 |Spring Boot|アノテーションで設定する Java のフルスタック。JPA で ORM、Thymeleaf でテンプレート|
 
+|Next.js+Go|Next.js の API だけを Go（`route.go`）で書く実験的機能。画面は TypeScript のまま|
 ### コマンド早見表
 
-|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|新規作成|`composer create-project laravel/laravel <名前>`|`rails new <名前>`|`django-admin startproject config .`（事前に `mkdir` / `cd`）|`npx create-next-app@latest <名前>`|`laravel new <名前> --rust`|`laravel new <名前> --go`|`curl https://start.spring.io/starter.tgz -d ... \| tar -xzvf -`（Spring Initializr）|
-|アプリ作成|組み込み|組み込み|`python manage.py startapp articles`|なし|組み込み|組み込み|組み込み|
-|開発サーバー|`php artisan serve`|`rails server`|`python manage.py runserver`|`npm run dev`|`laravel dev`|`laravel dev`|`./mvnw spring-boot:run`|
-|対話コンソール|`php artisan tinker`|`rails console`|`python manage.py shell`|`node`（REPL）|**なし**（コマンドを自作）|**なし**（コマンドを自作）|`CommandLineRunner`|
-|マイグレーション|`php artisan migrate`|`rails db:migrate`|`python manage.py migrate`|なし|`laravel migrate`|`laravel migrate`|`ddl-auto=create-drop`|
-|ルート確認|`php artisan route:list`|`rails routes`|`show_urls`（拡張）|ファイルツリー|`laravel route:list`|`laravel route:list`|Actuator 等が必要|
-|型・コンパイル|なし|なし|なし|ビルドあり（`npm run build`）|**あり**（初回約71秒）|**あり**（初回約24秒）|コンパイルあり（Maven）|
+|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|新規作成|`composer create-project laravel/laravel <名前>`|`rails new <名前>`|`django-admin startproject config .`（事前に `mkdir` / `cd`）|`npx create-next-app@latest <名前>`|`laravel new <名前> --rust`|`laravel new <名前> --go`|`curl https://start.spring.io/starter.tgz -d ... \| tar -xzvf -`（Spring Initializr）|`pnpm dlx create-next-app@16.5.0 <名前> --yes --use-pnpm`|
+|アプリ作成|組み込み|組み込み|`python manage.py startapp articles`|なし|組み込み|組み込み|組み込み|なし|
+|開発サーバー|`php artisan serve`|`rails server`|`python manage.py runserver`|`npm run dev`|`laravel dev`|`laravel dev`|`./mvnw spring-boot:run`|`pnpm run dev`|
+|対話コンソール|`php artisan tinker`|`rails console`|`python manage.py shell`|`node`（REPL）|**なし**（コマンドを自作）|**なし**（コマンドを自作）|`CommandLineRunner`|**なし**（`curl` で API を叩く）|
+|マイグレーション|`php artisan migrate`|`rails db:migrate`|`python manage.py migrate`|なし|`laravel migrate`|`laravel migrate`|`ddl-auto=create-drop`|なし（起動時に `CREATE TABLE IF NOT EXISTS`）|
+|ルート確認|`php artisan route:list`|`rails routes`|`show_urls`（拡張）|ファイルツリー|`laravel route:list`|`laravel route:list`|Actuator 等が必要|ファイルツリー（`route.go` の置き場所）と `curl`|
+|型・コンパイル|なし|なし|なし|ビルドあり（`npm run build`）|**あり**（初回約71秒）|**あり**（初回約24秒）|コンパイルあり（Maven）|ビルドあり（`pnpm run build`）。`route.go` は1つの実行ファイルにまとまる|
 
 ### テンプレート早見表（モジュール3）
 
-|やること|Laravel（Blade）|Rails（ERB）|Django（Template）|Next.js（JSX）|Rust（Jinja）|Go（html/template）|Spring Boot（Thymeleaf）|
-|---|---|---|---|---|---|---|---|
-|出力（自動エスケープ）|`{{ $x }}`|`<%= x %>`|`{{ x }}`|`{x}`|`{{ x }}`|`{{.X}}`|`th:text="${x}"`|
-|エスケープ解除|`{!! $x !!}`|`raw x`|`{{ x\|safe }}`|`dangerouslySetInnerHTML`|`{{ x\|safe }}`|`template.HTML` 型で渡す|`th:utext="${x}"`|
-|繰り返し|`@foreach`|`each`|`{% for %}`|`map`|`{% for %}`|`{{range}}`|`th:each`|
-|条件分岐|`@if`|`if`|`{% if %}`|三項演算子 / `&&`|`{% if %}`|`{{if}}`|`th:if`|
-|部品化|`<x-card>`|パーシャル|`{% include %}`|コンポーネント|マクロ|`components/card.html`|`th:fragment` + `th:replace`|
+|やること|Laravel（Blade）|Rails（ERB）|Django（Template）|Next.js（JSX）|Rust（Jinja）|Go（html/template）|Spring Boot（Thymeleaf）|Next.js+Go（JSX）|
+|---|---|---|---|---|---|---|---|---|
+|出力（自動エスケープ）|`{{ $x }}`|`<%= x %>`|`{{ x }}`|`{x}`|`{{ x }}`|`{{.X}}`|`th:text="${x}"`|`{x}`|
+|エスケープ解除|`{!! $x !!}`|`raw x`|`{{ x\|safe }}`|`dangerouslySetInnerHTML`|`{{ x\|safe }}`|`template.HTML` 型で渡す|`th:utext="${x}"`|`dangerouslySetInnerHTML`|
+|繰り返し|`@foreach`|`each`|`{% for %}`|`map`|`{% for %}`|`{{range}}`|`th:each`|`map`|
+|条件分岐|`@if`|`if`|`{% if %}`|三項演算子 / `&&`|`{% if %}`|`{{if}}`|`th:if`|三項演算子 / `&&`|
+|部品化|`<x-card>`|パーシャル|`{% include %}`|コンポーネント|マクロ|`components/card.html`|`th:fragment` + `th:replace`|コンポーネント|
 
 ### バリデーション早見表（モジュール4）
 
-|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|検証の置き場所|FormRequest|モデル|フォームクラス|Server Action + zod|`Valid<T>` 構造体|`Rules()` 入力構造体|フォームクラス + アノテーション|
-|必須 / 最大100文字|`required` / `max:100`|`presence` / `length`|`CharField(max_length=100)`|`min(1)` / `max(100)`|`required` / `max_length(100)`|`rule.Required` / `rule.Max(100)`|`@NotBlank` / `@Size(max = 100)`|
-|失敗時|302 リダイレクト|422 で再描画|422 で再描画|状態を返して再描画|302 リダイレクト|302 リダイレクト|200 で再描画|
-|入力値の復元|`old()`|自動|自動|`defaultValue`|`old()`|`old`|`th:field`（自動）|
-|日本語化|`lang/ja`|`ja.yml`|`LANGUAGE_CODE = 'ja'`|スキーマに直書き|ルールに直書き|ルールに直書き|`messages_ja.properties`|
+|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|検証の置き場所|FormRequest|モデル|フォームクラス|Server Action + zod|`Valid<T>` 構造体|`Rules()` 入力構造体|フォームクラス + アノテーション|`route.go` の検証関数（Go、自作）|
+|必須 / 最大100文字|`required` / `max:100`|`presence` / `length`|`CharField(max_length=100)`|`min(1)` / `max(100)`|`required` / `max_length(100)`|`rule.Required` / `rule.Max(100)`|`@NotBlank` / `@Size(max = 100)`|`strings.TrimSpace` で空判定 / `utf8.RuneCountInString` で100文字|
+|失敗時|302 リダイレクト|422 で再描画|422 で再描画|状態を返して再描画|302 リダイレクト|302 リダイレクト|200 で再描画|422 と `{"errors":{...}}`（JSON）を返し、画面が表示|
+|入力値の復元|`old()`|自動|自動|`defaultValue`|`old()`|`old`|`th:field`（自動）|`useState`|
+|日本語化|`lang/ja`|`ja.yml`|`LANGUAGE_CODE = 'ja'`|スキーマに直書き|ルールに直書き|ルールに直書き|`messages_ja.properties`|Go のコードにメッセージを直書き|
 
 ### ORM・スコープ早見表（モジュール5）
 
-|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|モデル定義|`class Article extends Model`|`class Article < ApplicationRecord`|`class Article(models.Model)`|`model Article`（`schema.prisma`）|`#[model] struct Article`|素の `struct`|`@Entity class Article`|
-|テーブル作成|`make:migration`|`rails generate migration`|`makemigrations`|`prisma migrate dev`|`laravel migrate`|`laravel migrate`|`ddl-auto`|
-|公開済みスコープ|`scopePublished`|`scope :published`|`QuerySet.published()`|`article.published()`（クライアント拡張）|`Article::published(now)`|`models.Published(now)`|`findBy...LessThanEqual...(now)`|
-|許可する属性|`$fillable`|`permit`|`Meta.fields`|zod スキーマ|`#[laravel::input(fills = Article)]`|入力構造体|フォームクラス（DTO）|
-|作成|`Article::create($request->validated())`|`Article.new(article_params)`|`form.save()`|`createArticle()`（`lib/articles-db.ts`）|`create!(Article { ..form })`|`db.Table("articles").InsertGetID(...)`|`articleRepository.save(article)`|
-|テスト実行|`php artisan test`|`bin/rails test`|`python manage.py test`|`npx vitest run`|`cargo test`|`go test ./...`|`./mvnw test`|
+|やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|モデル定義|`class Article extends Model`|`class Article < ApplicationRecord`|`class Article(models.Model)`|`model Article`（`schema.prisma`）|`#[model] struct Article`|素の `struct`|`@Entity class Article`|素の `struct`（`articlestore.Article`）|
+|テーブル作成|`make:migration`|`rails generate migration`|`makemigrations`|`prisma migrate dev`|`laravel migrate`|`laravel migrate`|`ddl-auto`|`CREATE TABLE IF NOT EXISTS`（起動時）|
+|公開済みスコープ|`scopePublished`|`scope :published`|`QuerySet.published()`|`article.published()`（クライアント拡張）|`Article::published(now)`|`models.Published(now)`|`findBy...LessThanEqual...(now)`|`List` / `Find` の `onlyPublished`（SQL の `WHERE`）|
+|許可する属性|`$fillable`|`permit`|`Meta.fields`|zod スキーマ|`#[laravel::input(fills = Article)]`|入力構造体|フォームクラス（DTO）|入力構造体 `Input`|
+|作成|`Article::create($request->validated())`|`Article.new(article_params)`|`form.save()`|`createArticle()`（`lib/articles-db.ts`）|`create!(Article { ..form })`|`db.Table("articles").InsertGetID(...)`|`articleRepository.save(article)`|`store.Create(...)`（`database/sql` の `Exec`）|
+|テスト実行|`php artisan test`|`bin/rails test`|`python manage.py test`|`npx vitest run`|`cargo test`|`go test ./...`|`./mvnw test`|`go test ./...`|
 
 ### 作業ディレクトリと URL
 
 - Laravel / Rails / Django / Next.js / Rust / Go は開発サーバーを立てると、ブラウザで `http://localhost:8000`（Next.js と Rails は `3000`）にウェルカムページが出る
+- Next.js + Go は Next.js と同じ `3000`。画面も `route.go` の API も、同じ開発サーバー（`pnpm run dev`）で動く
 - Spring Boot は `8080` で起動するが、ウェルカムページは無い。`/` にアクセスすると Whitelabel Error Page（404）になる
 - Rust と Go の `laravel` は同じ CLI（`laravel` コマンド 1 つで両方を扱う）
 
@@ -122,37 +129,37 @@ WSL2（Ubuntu）上で、7つのフレームワークを同じ課題で学んだ
 ### このモジュールのゴール
 
 1. 開発サーバーを起動する（Spring Boot 以外はウェルカムページが表示される）
-2. コンソールで User を「作成 → 取得 → 削除」する（Next.js は node REPL で代用、Spring Boot は `CommandLineRunner` で代用）
+2. コンソールで User を「作成 → 取得 → 削除」する（Next.js は node REPL で代用、Spring Boot は `CommandLineRunner` で代用、Next.js + Go は Go の API が User を JSON で返すことで代用）
 
 ### 1-1. 環境構築の比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|言語の導入|mise で PHP 8.3 をソースからビルド|mise で Ruby をソースからビルド|mise で Python 3.12|mise で Node.js 26.14.0|mise で Rust（1.100.1）|mise で Go（1.27.4）|mise で Java（Temurin 25）|
-|追加ツール|Composer|`gem install rails`|uv（`uv venv` / `uv pip install`）|なし|Node.js、Laravel CLI（0.4.0）|Node.js、Laravel CLI（Rust 版で導入済み）|Maven Wrapper（`./mvnw`）|
-|作成コマンド|`composer create-project`|`rails new`|`mkdir` / `cd` の後に `django-admin startproject config .` + `python manage.py startapp articles`|`create-next-app`|`laravel new rust-wsl --rust`|`laravel new go-wsl --go`|`curl https://start.spring.io/starter.tgz -d ... \| tar -xzvf -`（Spring Initializr）|
-|初期 DB|設定が必要|`rails db:create`|SQLite（デフォルト）|なし|**PostgreSQL**（そのままだと失敗）|**PostgreSQL**（そのままだと失敗）|H2（インメモリ）|
-|必要バージョン|PHP 8.3|記載なし|Python 3.12|Node.js|Rust 1.99 以上|Go 1.27 以上|Java 17 以上|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|言語の導入|mise で PHP 8.3 をソースからビルド|mise で Ruby をソースからビルド|mise で Python 3.12|mise で Node.js 26.14.0|mise で Rust（1.100.1）|mise で Go（1.27.4）|mise で Java（Temurin 25）|mise で Node.js 26.14.0 と Go 1.27.4（pnpm 12.5.1）|
+|追加ツール|Composer|`gem install rails`|uv（`uv venv` / `uv pip install`）|なし|Node.js、Laravel CLI（0.4.0）|Node.js、Laravel CLI（Rust 版で導入済み）|Maven Wrapper（`./mvnw`）|pnpm、`@tailwindcss/postcss`（`create-next-app` では入らない）|
+|作成コマンド|`composer create-project`|`rails new`|`mkdir` / `cd` の後に `django-admin startproject config .` + `python manage.py startapp articles`|`create-next-app`|`laravel new rust-wsl --rust`|`laravel new go-wsl --go`|`curl https://start.spring.io/starter.tgz -d ... \| tar -xzvf -`（Spring Initializr）|`pnpm dlx create-next-app@16.5.0 <名前> --yes --use-pnpm`|
+|初期 DB|設定が必要|`rails db:create`|SQLite（デフォルト）|なし|**PostgreSQL**（そのままだと失敗）|**PostgreSQL**（そのままだと失敗）|H2（インメモリ）|なし|
+|必要バージョン|PHP 8.3|記載なし|Python 3.12|Node.js|Rust 1.99 以上|Go 1.27 以上|Java 17 以上|Next.js 16.5.0、Go 1.24 以上、Turbopack、`experimental.goRoutes: true`|
 
 ### 1-2. 課題: User を作成 → 取得 → 削除
 
 #### 操作の対応表
 
-|操作|Laravel（tinker）|Rails（console）|Django（shell）|Next.js（node REPL）|Rust|Go|Spring Boot（Runner）|
-|---|---|---|---|---|---|---|---|
-|作成|`User::create([...])`|`User.create(...)`|`User.objects.create_user(...)`|オブジェクトを作る|`create!(User { ... }).await?`|`model.Create(ctx, &user)`|`userRepository.save(user)`|
-|1件取得|`User::first()`|`User.first`|`User.objects.first()`|`users[0]`|`User::find(id).await?`|`model.Find[models.User](ctx, id)`|`userRepository.findById(id).orElse(null)`|
-|全件取得|`User::all()`|`User.all`|`User.objects.all()`|`users`|`User::all().await?`|`model.Query[models.User]().Get(ctx)`|`userRepository.findAll()`|
-|削除|`$user->delete()`|`user.destroy`|`user.delete()`|なし|`user.delete().await?`|`model.Delete(ctx, &user)`|`userRepository.deleteById(id)`|
-|件数|`User::count()`|`User.count`|`User.objects.count()`|`users.length`|`User::query().count().await?`|`model.Query[models.User]().Count(ctx)`|`userRepository.count()`|
+|操作|Laravel（tinker）|Rails（console）|Django（shell）|Next.js（node REPL）|Rust|Go|Spring Boot（Runner）|Next.js+Go（API）|
+|---|---|---|---|---|---|---|---|---|
+|作成|`User::create([...])`|`User.create(...)`|`User.objects.create_user(...)`|オブジェクトを作る|`create!(User { ... }).await?`|`model.Create(ctx, &user)`|`userRepository.save(user)`|`User{Name: ..., Email: ...}`（Go の構造体）|
+|1件取得|`User::first()`|`User.first`|`User.objects.first()`|`users[0]`|`User::find(id).await?`|`model.Find[models.User](ctx, id)`|`userRepository.findById(id).orElse(null)`|なし（一覧を返すだけ）|
+|全件取得|`User::all()`|`User.all`|`User.objects.all()`|`users`|`User::all().await?`|`model.Query[models.User]().Get(ctx)`|`userRepository.findAll()`|`GET /api/users`（`json.NewEncoder(w).Encode(users)`）|
+|削除|`$user->delete()`|`user.destroy`|`user.delete()`|なし|`user.delete().await?`|`model.Delete(ctx, &user)`|`userRepository.deleteById(id)`|なし|
+|件数|`User::count()`|`User.count`|`User.objects.count()`|`users.length`|`User::query().count().await?`|`model.Query[models.User]().Count(ctx)`|`userRepository.count()`|なし|
 
 > **注意：Rust・Go・Spring Boot には tinker のような対話環境がありません**
 >
-> Rust・Go は **コンソールコマンド `user:tinker` として書いて実行**。Spring Boot は **`CommandLineRunner` コンポーネントとして実行**しました。
+> Rust・Go は **コンソールコマンド `user:tinker` として書いて実行**。Spring Boot は **`CommandLineRunner` コンポーネントとして実行**しました。Next.js + Go も対話環境は無く、**`curl` で API を叩いて確認**しました。
 
 > **注意：パスワードの扱いが違います**
 >
-> Laravel は `bcrypt()` を自分で呼ぶ、Rust は `create!` が**自動でハッシュ化**、Go・Spring Boot・Rails・Next.js は**ハッシュ化されない**（今回の使い捨て行は平文のまま）。
+> Laravel は `bcrypt()` を自分で呼ぶ、Rust は `create!` が**自動でハッシュ化**、Go・Spring Boot・Rails・Next.js は**ハッシュ化されない**（今回の使い捨て行は平文のまま）。Next.js + Go の User は、`password` 自体を持たない。
 
 ---
 
@@ -790,6 +797,80 @@ spring.jpa.hibernate.ddl-auto=create-drop
 - `ddl-auto=create-drop` は起動時にテーブルを作成、終了時に削除する。開発中の学習に適している
 - JPA のエンティティクラスには `@Entity` と `@Id` が必須
 
+### Next.js + Go
+
+#### 環境構築
+
+- WSL2（Ubuntu）上で、導入済みの mise を使い、Node.js 26.14.0 と Go 1.27.4、pnpm 12.5.1 を使用
+- `pnpm dlx create-next-app@16.5.0 nextjs-go-wsl --yes --use-pnpm` でプロジェクトを作成（Go Route Handlers が入った 16.5.0 を指定）。推奨設定で、TypeScript・ESLint・Tailwind CSS・App Router が有効になる
+- `gh` コマンドが無いので、GitHub のリポジトリはブラウザで作成
+- `pnpm add -D @tailwindcss/postcss@^4.3.5` と `postcss.config.mjs` を足して、起動時の `Unknown at rule: @theme` の警告を解消
+- `next.config.ts` に `experimental: { goRoutes: true }` を追加（Turbopack と、PATH に通した Go 1.24 以上が必要）
+- `pnpm run dev` で開発サーバーを起動し、`/`（200）と `/api/users`（200、JSON）を確認
+
+#### 課題: Go の API で User を返す
+
+対話環境が無いので、`app/api/users/route.go` で User を作り、JSON で返す。
+
+`next.config.ts`
+
+```ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  experimental: { goRoutes: true },
+};
+
+export default nextConfig;
+```
+
+`app/api/users/route.go`
+
+```go
+package route
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+type User struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	users := []User{
+		{Name: "Test User", Email: "test@example.com"},
+		{Name: "Admin User", Email: "admin@example.com"},
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(users)
+}
+```
+
+```bash
+pnpm run dev
+curl -s -i http://127.0.0.1:3000/api/users
+```
+
+`HTTP/1.1 200 OK`、`content-type: application/json` で、次の本文が返れば成功。
+
+```json
+[{"name":"Test User","email":"test@example.com"},{"name":"Admin User","email":"admin@example.com"}]
+```
+
+#### つまずいた点
+
+- Go Route Handlers は**実験的機能**で、公式は本番利用を推奨していない
+- `route.go` は `package route`（`package main` は不可）で、`main` 関数は書かない。`zz_next_route_*.go` は生成コード用に予約されているので作らない
+- **API だけが Go で、画面は Node.js のまま**。`page` や `layout` は Go で書けない
+- 同じ URL に、`route.go` と `page` や `route.ts` を並べることはできない
+- 外部パッケージは、`go.mod` と、事前の `go get` が必要（ビルド中に自動では取得されない）。Go は CGO 無効でビルドされる
+- `go run` や `go test` で `route.go` を直接動かしても、Next.js が生成するラッパーが無いので動かない。動作確認は `pnpm run dev` + `curl`
+- `create-next-app@16.5.0` では Tailwind の設定（`@tailwindcss/postcss` と `postcss.config.mjs`）が入らないので、足す
+- `pnpm-workspace.yaml` の `allowBuilds` は、`sharp` と `unrs-resolver` が最初から `false`
+
 ---
 
 ## モジュール2：ルーティングとコントローラ
@@ -800,29 +881,29 @@ spring.jpa.hibernate.ddl-auto=create-drop
 
 ### 2-1. 一括定義の比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|一括定義|`Route::resource('articles', ArticleController::class)`|`resources :articles`|手書き（7ルート）|ファイル配置（`app/articles/`）|`resource!(articles)`|`route.Resource("articles", routing.Resource{...})`|アノテーション7つ|
-|書く場所|`routes/web.php`|`config/routes.rb`|`articles/urls.py` + `config/urls.py`|`app/` 以下のフォルダ|`src/routes/web.rs`|`routes/web.go`|`ArticleController.java`|
-|コントローラ|クラス（`ArticleController`）|クラス（`ArticlesController`）|関数ベースビュー|なし（ファイルごと）|モジュール（関数の集まり）|パッケージ（関数の集まり）|クラスメソッド|
-|置き場所|`app/Http/Controllers/ArticleController.php`|`app/controllers/articles_controller.rb`|`articles/views.py`|`app/articles/page.tsx` など|`src/http/handlers/articles.rs`|`handlers/articles/articles.go`|`controller/ArticleController.java`|
-|生成コマンド|`php artisan make:controller`|`rails generate controller`|なし（手書き）|なし（手書き）|なし（手書き）|なし（手書き）|なし（手書き）|
-|ルート確認|`php artisan route:list`|`rails routes`|`show_urls`（拡張）|ファイルツリー|`laravel route:list`|`laravel route:list`|Actuator 等が必要|
-|ルート名|あり（`articles.index`）|あり（`article`）|あり（`articles:index`）|なし|**なし**|あり（`articles.index`）|なし（デフォルト）|
-|パラメータ表記|`{article}`|`:id`|`<int:pk>`|`[id]`|`{article}`|`{article}`|`{id}`|
-|URL パラメータの受け取り|引数 `show(string $id)`|`params[:id]`|引数 `show(request, pk)`|`params`（Promise）|引数にモデルを書くと自動で取得（`post: Post`）。今回は未使用|`r.PathValue("article")`。今回は未使用|`@PathVariable Long id`|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|一括定義|`Route::resource('articles', ArticleController::class)`|`resources :articles`|手書き（7ルート）|ファイル配置（`app/articles/`）|`resource!(articles)`|`route.Resource("articles", routing.Resource{...})`|アノテーション7つ|ファイル配置（`app/api/articles/route.go` と `[id]/route.go`）|
+|書く場所|`routes/web.php`|`config/routes.rb`|`articles/urls.py` + `config/urls.py`|`app/` 以下のフォルダ|`src/routes/web.rs`|`routes/web.go`|`ArticleController.java`|`app/api/articles/` 以下|
+|コントローラ|クラス（`ArticleController`）|クラス（`ArticlesController`）|関数ベースビュー|なし（ファイルごと）|モジュール（関数の集まり）|パッケージ（関数の集まり）|クラスメソッド|なし（`GET` / `POST` / `PUT` / `DELETE` の関数名がそのままハンドラ）|
+|置き場所|`app/Http/Controllers/ArticleController.php`|`app/controllers/articles_controller.rb`|`articles/views.py`|`app/articles/page.tsx` など|`src/http/handlers/articles.rs`|`handlers/articles/articles.go`|`controller/ArticleController.java`|`app/api/articles/route.go`、`app/api/articles/[id]/route.go`|
+|生成コマンド|`php artisan make:controller`|`rails generate controller`|なし（手書き）|なし（手書き）|なし（手書き）|なし（手書き）|なし（手書き）|なし（手書き）|
+|ルート確認|`php artisan route:list`|`rails routes`|`show_urls`（拡張）|ファイルツリー|`laravel route:list`|`laravel route:list`|Actuator 等が必要|ファイルツリーと `curl`|
+|ルート名|あり（`articles.index`）|あり（`article`）|あり（`articles:index`）|なし|**なし**|あり（`articles.index`）|なし（デフォルト）|なし|
+|パラメータ表記|`{article}`|`:id`|`<int:pk>`|`[id]`|`{article}`|`{article}`|`{id}`|`[id]`|
+|URL パラメータの受け取り|引数 `show(string $id)`|`params[:id]`|引数 `show(request, pk)`|`params`（Promise）|引数にモデルを書くと自動で取得（`post: Post`）。今回は未使用|`r.PathValue("article")`。今回は未使用|`@PathVariable Long id`|`r.PathValue("id")`|
 
 ### 2-2. 記事 CRUD の 7 ルート対応表
 
-|HTTP メソッド|URL|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|---|
-|GET|`/articles`|`index`|`index`|`index`|`app/articles/page.tsx`|`articles::index`|`articles.Index`|`index()`|
-|GET|`/articles/create`（Rails/Next.js は `new`）|`create`|`new`|`create`|`app/articles/new/page.tsx`|`articles::create`|`articles.Create`|`create()`|
-|POST|`/articles`|`store`|`create`|`store`|`app/api/articles/route.ts`（POST）|`articles::store`|`articles.Store`|`store()`|
-|GET|`/articles/{id}`|`show`|`show`|`show`|`app/articles/[id]/page.tsx`|`articles::show`|`articles.Show`|`show()`|
-|GET|`/articles/{id}/edit`|`edit`|`edit`|`edit`|`app/articles/[id]/edit/page.tsx`|`articles::edit`|`articles.Edit`|`edit()`|
-|PUT / PATCH|`/articles/{id}`|`update`|`update`|`update`|`app/api/articles/[id]/route.ts`（PUT）|`articles::update`|`articles.Update`|`update()`|
-|DELETE|`/articles/{id}`|`destroy`|`destroy`|`destroy`|`app/api/articles/[id]/route.ts`（DELETE）|`articles::destroy`|`articles.Destroy`|`destroy()`|
+|HTTP メソッド|URL|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|---|
+|GET|`/articles`|`index`|`index`|`index`|`app/articles/page.tsx`|`articles::index`|`articles.Index`|`index()`|`app/api/articles/route.go`（GET）|
+|GET|`/articles/create`（Rails/Next.js は `new`）|`create`|`new`|`create`|`app/articles/new/page.tsx`|`articles::create`|`articles.Create`|`create()`|`app/articles/new/page.tsx`（画面は TSX。モジュール4で作成）|
+|POST|`/articles`|`store`|`create`|`store`|`app/api/articles/route.ts`（POST）|`articles::store`|`articles.Store`|`store()`|`app/api/articles/route.go`（POST）|
+|GET|`/articles/{id}`|`show`|`show`|`show`|`app/articles/[id]/page.tsx`|`articles::show`|`articles.Show`|`show()`|`app/api/articles/[id]/route.go`（GET）|
+|GET|`/articles/{id}/edit`|`edit`|`edit`|`edit`|`app/articles/[id]/edit/page.tsx`|`articles::edit`|`articles.Edit`|`edit()`|`app/articles/[id]/edit/page.tsx`（画面は TSX。モジュール5で作成）|
+|PUT / PATCH|`/articles/{id}`|`update`|`update`|`update`|`app/api/articles/[id]/route.ts`（PUT）|`articles::update`|`articles.Update`|`update()`|`app/api/articles/[id]/route.go`（PUT）|
+|DELETE|`/articles/{id}`|`destroy`|`destroy`|`destroy`|`app/api/articles/[id]/route.ts`（DELETE）|`articles::destroy`|`articles.Destroy`|`destroy()`|`app/api/articles/[id]/route.go`（DELETE）|
 
 > **ヒント：覚え方**
 >
@@ -840,7 +921,7 @@ spring.jpa.hibernate.ddl-auto=create-drop
 |PUT / PATCH|`/articles/{article}`|`update`|`articles.update`|`article`|`articles:update`|`articles.update`|
 |DELETE|`/articles/{article}`|`destroy`|`articles.destroy`|`article`|`articles:destroy`|`articles.destroy`|
 
-#### ルート名とは（Next.js・Rust・Spring Boot にない理由）
+#### ルート名とは（Next.js・Next.js + Go・Rust・Spring Boot にない理由）
 
 ルート名は、URL に付ける「あだ名」。リンクを作るときに URL を直接書かず、あだ名を使える。URL を変えても、定義の1か所を直せばリンク側は直さずに済む。
 
@@ -873,13 +954,13 @@ URL を変えると、この書き方をしたリンクをすべて探して直�
 
 **Next.js（そもそも定義がない）**
 
-URL がファイルの置き場所で決まるので、ルートを定義する場面がない。リンクは `<Link href="/articles/1">` のように URL の文字列を直接書く。
+URL がファイルの置き場所で決まるので、ルートを定義する場面がない。リンクは `<Link href="/articles/1">` のように URL の文字列を直接書く。Next.js + Go も同じで、`route.go` の置き場所が URL になる。
 
 |フレームワーク|リンクの作り方|URL を変えたとき|
 |---|---|---|
 |Laravel / Rails / Django / Go|あだ名を渡す|定義の1か所だけ直す|
 |Rust|関数の名前を渡す|定義の1か所だけ直す|
-|Spring Boot / Next.js|URL を直接書く|リンクを全部直す|
+|Spring Boot / Next.js / Next.js + Go|URL を直接書く|リンクを全部直す|
 
 ---
 
@@ -1484,6 +1565,202 @@ public class ArticleController {
 - `@Controller` を使うとデフォルトでテンプレートを返す。文字列を直接返す場合は `@ResponseBody` が必要
 - Spring Boot のルート確認は標準ではできない。Spring Boot Actuator などを追加する必要がある
 
+### Next.js + Go
+
+#### やったこと
+
+- `app/api/articles/route.go` に `GET`（一覧）と `POST`（作成）、`app/api/articles/[id]/route.go` に `GET`（詳細）、`PUT`（更新）、`DELETE`（削除）を実装
+- 7 ルートのうち、**API になるのは 5 つだけ**。`create` と `edit` はフォームの画面なので、`page.tsx` 側で作る（モジュール4・5）
+- HTTP メソッドは**関数名**（`GET` / `POST` / `PUT` / `DELETE`）で決まる。ルートの定義ファイルは無く、ファイルの置き場所が URL になる
+- 記事は `id`・`title`・`body` を持つ `Article` 構造体で、データはメモリ上のスライスに持ち、`sync.Mutex` で保護
+- 動的セグメント `[id]` の値は `r.PathValue("id")` で取得。存在しない id は `404` と `{"error":"article not found"}`
+- `pnpm run dev` + `curl` で、一覧 200、作成 201、詳細 200、更新 200、削除 200、存在しない id 404 を確認
+
+#### `app/api/articles/route.go`
+
+```go
+package route
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"sync"
+)
+
+type Article struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type articleInput struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+var (
+	articlesMu sync.Mutex
+	nextID     = 3
+	articles   = []Article{
+		{ID: "1", Title: "First Article", Body: "Hello from Go route handler"},
+		{ID: "2", Title: "Second Article", Body: "Routing module practice"},
+	}
+)
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	articlesMu.Lock()
+	snapshot := make([]Article, len(articles))
+	copy(snapshot, articles)
+	articlesMu.Unlock()
+
+	writeJSON(w, http.StatusOK, snapshot)
+}
+
+func POST(w http.ResponseWriter, r *http.Request) {
+	var input articleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
+		return
+	}
+
+	articlesMu.Lock()
+	id := strconv.Itoa(nextID)
+	nextID++
+	created := Article{ID: id, Title: input.Title, Body: input.Body}
+	articles = append(articles, created)
+	articlesMu.Unlock()
+
+	writeJSON(w, http.StatusCreated, created)
+}
+```
+
+#### `app/api/articles/[id]/route.go`
+
+```go
+package route
+
+import (
+	"encoding/json"
+	"net/http"
+	"sync"
+)
+
+type Article struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type articleInput struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+var (
+	itemMu       sync.Mutex
+	itemArticles = []Article{
+		{ID: "1", Title: "First Article", Body: "Hello from Go route handler"},
+		{ID: "2", Title: "Second Article", Body: "Routing module practice"},
+	}
+)
+
+func writeItemJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func findArticleIndexLocked(id string) int {
+	for i, a := range itemArticles {
+		if a.ID == id {
+			return i
+		}
+	}
+	return -1
+}
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+
+	itemMu.Lock()
+	idx := findArticleIndexLocked(id)
+	if idx == -1 {
+		itemMu.Unlock()
+		writeItemJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
+		return
+	}
+	article := itemArticles[idx]
+	itemMu.Unlock()
+
+	writeItemJSON(w, http.StatusOK, article)
+}
+
+func PUT(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+
+	var input articleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeItemJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
+		return
+	}
+
+	itemMu.Lock()
+	idx := findArticleIndexLocked(id)
+	if idx == -1 {
+		itemMu.Unlock()
+		writeItemJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
+		return
+	}
+	itemArticles[idx].Title = input.Title
+	itemArticles[idx].Body = input.Body
+	updated := itemArticles[idx]
+	itemMu.Unlock()
+
+	writeItemJSON(w, http.StatusOK, updated)
+}
+
+func DELETE(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+
+	itemMu.Lock()
+	idx := findArticleIndexLocked(id)
+	if idx == -1 {
+		itemMu.Unlock()
+		writeItemJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
+		return
+	}
+	itemArticles = append(itemArticles[:idx], itemArticles[idx+1:]...)
+	itemMu.Unlock()
+
+	writeItemJSON(w, http.StatusOK, map[string]string{"deleted": id})
+}
+```
+
+#### curl での動作確認
+
+```bash
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" http://localhost:3000/api/articles
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" -X POST http://localhost:3000/api/articles -H 'Content-Type: application/json' -d '{"title":"Third Article","body":"Created via POST"}'
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" http://localhost:3000/api/articles/1
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" -X PUT http://localhost:3000/api/articles/1 -H 'Content-Type: application/json' -d '{"title":"Updated Article","body":"Updated via PUT"}'
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" -X DELETE http://localhost:3000/api/articles/1
+curl -s -w "\nHTTP_STATUS:%{http_code}\n" http://localhost:3000/api/articles/999
+```
+
+#### つまずいた点
+
+- `route.go` と `[id]/route.go` は別のディレクトリ（別パッケージ）で、記事データの変数もそれぞれ別（`articles` と `itemArticles`）。`POST` で作った記事は `GET /api/articles/:id` では見えず、`PUT` / `DELETE` の結果も一覧に反映されない。モジュール5で、共通の保存先（`internal/articlestore`）に切り出して解消した
+- `route:list` に当たるコマンドは無く、`curl` で叩いて確かめる
+- エラーの JSON と `404` などのステータスは、自分で組み立てて返す（`w.WriteHeader`）
+- 開発サーバーは、確認後に止める（`:3000` が残らないようにする）
+
 ---
 
 ## モジュール3：ビュー・テンプレート（Blade 課題）
@@ -1501,29 +1778,29 @@ public class ArticleController {
 
 ### 3-1. 仕組みの比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|テンプレートエンジン|Blade|ERB|Django Template|JSX（React）|Jinja|Go 標準 `html/template`|Thymeleaf|
-|ビューの場所|`resources/views/*.blade.php`|`app/views/`|`articles/templates/`|`app/` 以下の `page.tsx`|`resources/views/*.html`|`resources/views/*.html`|`src/main/resources/templates/*.html`|
-|共通レイアウトの場所|`layouts/app.blade.php`|`layouts/articles.html.erb`|`articles/templates/layouts/base.html`|`app/articles/layout.tsx`|`layouts/app.html`|`layouts/app.html`|`templates/layout.html`|
-|レイアウトの適用|`@extends('layouts.app')` と書く|**コントローラ名と同じ名前で自動適用**|子ビューで `{% extends %}` と書く|**フォルダの `layout.tsx` が自動適用**|子ビューで `{% extends %}` と書く|子ビューで `{{template}}` と書く|親レイアウトに `th:fragment` を定義し `th:replace` で呼ぶ|
-|差し込み位置（レイアウト側）|`@yield('content')`|`yield`|`{% block content %}`|`{children}`|`{% block content %}{% endblock %}`|`{{block "content" .}}{{end}}`|`th:replace="${content}"`|
-|差し込み内容（ページ側）|`@section('content')`|ページ本体がそのまま入る|`{% block content %}`|ページ本体がそのまま入る|`{% block content %}`|`{{define "content"}}`|`th:fragment="content"`|
-|タイトルの差し替え|`@section('title', ...)`|`content_for :title`|`{% block title %}`|`metadata`|`{% block title %}`|`{{define "head"}}`|`th:text="${title}"`|
-|描画の呼び出し|`view('articles.index', [...])`|インスタンス変数（`@articles`）|`render(request, "...", {...})`|コンポーネントがデータを import|`view("articles.index", data! {...})`|`web.View("articles.index", IndexPage{...})`|`return "articles/index"` + `model.addAttribute`|
-|ビューのパス表記|`articles.index`（ドット）|`articles/index`|スラッシュ（`articles/index.html`）|フォルダ構成|`articles.index`（ドット）|`articles.index`（ドット）|`articles/index`（スラッシュ）|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|テンプレートエンジン|Blade|ERB|Django Template|JSX（React）|Jinja|Go 標準 `html/template`|Thymeleaf|JSX（React）。画面は TypeScript のまま（Go では書けない）|
+|ビューの場所|`resources/views/*.blade.php`|`app/views/`|`articles/templates/`|`app/` 以下の `page.tsx`|`resources/views/*.html`|`resources/views/*.html`|`src/main/resources/templates/*.html`|`app/` 以下の `page.tsx`|
+|共通レイアウトの場所|`layouts/app.blade.php`|`layouts/articles.html.erb`|`articles/templates/layouts/base.html`|`app/articles/layout.tsx`|`layouts/app.html`|`layouts/app.html`|`templates/layout.html`|`app/articles/layout.tsx`|
+|レイアウトの適用|`@extends('layouts.app')` と書く|**コントローラ名と同じ名前で自動適用**|子ビューで `{% extends %}` と書く|**フォルダの `layout.tsx` が自動適用**|子ビューで `{% extends %}` と書く|子ビューで `{{template}}` と書く|親レイアウトに `th:fragment` を定義し `th:replace` で呼ぶ|**フォルダの `layout.tsx` が自動適用**|
+|差し込み位置（レイアウト側）|`@yield('content')`|`yield`|`{% block content %}`|`{children}`|`{% block content %}{% endblock %}`|`{{block "content" .}}{{end}}`|`th:replace="${content}"`|`{children}`|
+|差し込み内容（ページ側）|`@section('content')`|ページ本体がそのまま入る|`{% block content %}`|ページ本体がそのまま入る|`{% block content %}`|`{{define "content"}}`|`th:fragment="content"`|ページ本体がそのまま入る|
+|タイトルの差し替え|`@section('title', ...)`|`content_for :title`|`{% block title %}`|`metadata`|`{% block title %}`|`{{define "head"}}`|`th:text="${title}"`|`metadata`|
+|描画の呼び出し|`view('articles.index', [...])`|インスタンス変数（`@articles`）|`render(request, "...", {...})`|コンポーネントがデータを import|`view("articles.index", data! {...})`|`web.View("articles.index", IndexPage{...})`|`return "articles/index"` + `model.addAttribute`|コンポーネントがデータを import（モジュール5以降は `lib/articles.ts` が Go の API を `fetch`）|
+|ビューのパス表記|`articles.index`（ドット）|`articles/index`|スラッシュ（`articles/index.html`）|フォルダ構成|`articles.index`（ドット）|`articles.index`（ドット）|`articles/index`（スラッシュ）|フォルダ構成|
 
 ### 3-2. 出力・エスケープ・制御構文の比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|出力（エスケープあり）|`{{ $x }}`|`<%= x %>`|`{{ x }}`|`{x}`|`{{ x }}`|`{{.X}}`|`th:text="${x}"`|
-|エスケープなし|`{!! $x !!}`|`raw x`|`{{ x\|safe }}`|`dangerouslySetInnerHTML`|`{{ x\|safe }}`|値を `template.HTML` 型で渡す|`th:utext="${x}"`|
-|繰り返し|`@foreach` / `@forelse`|`each`|`{% for %}`|`map`|`{% for %}` ... `{% else %}`|`{{range}}` ... `{{else}}`|`th:each`|
-|条件分岐|`@if`|`if`|`{% if %}`|三項演算子 / `&&`|`{% if %}`|`{{if}}`|`th:if`|
-|部品化|`<x-card>`|パーシャル|`{% include %}`|コンポーネント|マクロ|`components/card.html`|`th:fragment` + `th:replace`|
-|部分テンプレート|`@include`|`render "partial"`|`{% include %}`|コンポーネントを import|`{% include %}`|`{{template "name" .}}`|`th:replace="~{...}"`|
-|リンク（URL 生成）|`route('articles.show', $id)`|`article_path(id)`|`{% url "articles:show" article.id %}`|`<Link href>`|`route("articles::show", article)`|`route "articles.show" "article" .ID`|`th:href="@{/articles/{id}(id=${article.id})}"`|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|出力（エスケープあり）|`{{ $x }}`|`<%= x %>`|`{{ x }}`|`{x}`|`{{ x }}`|`{{.X}}`|`th:text="${x}"`|`{x}`|
+|エスケープなし|`{!! $x !!}`|`raw x`|`{{ x\|safe }}`|`dangerouslySetInnerHTML`|`{{ x\|safe }}`|値を `template.HTML` 型で渡す|`th:utext="${x}"`|`dangerouslySetInnerHTML`|
+|繰り返し|`@foreach` / `@forelse`|`each`|`{% for %}`|`map`|`{% for %}` ... `{% else %}`|`{{range}}` ... `{{else}}`|`th:each`|`map`|
+|条件分岐|`@if`|`if`|`{% if %}`|三項演算子 / `&&`|`{% if %}`|`{{if}}`|`th:if`|三項演算子 / `&&`|
+|部品化|`<x-card>`|パーシャル|`{% include %}`|コンポーネント|マクロ|`components/card.html`|`th:fragment` + `th:replace`|コンポーネント|
+|部分テンプレート|`@include`|`render "partial"`|`{% include %}`|コンポーネントを import|`{% include %}`|`{{template "name" .}}`|`th:replace="~{...}"`|コンポーネントを import|
+|リンク（URL 生成）|`route('articles.show', $id)`|`article_path(id)`|`{% url "articles:show" article.id %}`|`<Link href>`|`route("articles::show", article)`|`route "articles.show" "article" .ID`|`th:href="@{/articles/{id}(id=${article.id})}"`|`<Link href>`|
 
 > **ヒント：覚え方**
 >
@@ -1531,7 +1808,7 @@ public class ArticleController {
 
 > **注意：自動エスケープが基本**
 >
-> 7 つとも、**自動エスケープが基本**。信頼できる HTML にだけエスケープ解除を使う。
+> 8 つとも、**自動エスケープが基本**。信頼できる HTML にだけエスケープ解除を使う。
 
 ### 3-3. 動作確認
 
@@ -2481,6 +2758,23 @@ public String show(@PathVariable Integer id, Model model) {
 - 404 ページに `reason` のメッセージを出すには、`application.properties` に `server.error.include-message=always` が必要（既定では出ない）
 - `@Controller` を使うと戻り値の文字列がテンプレート名として解釈される（`@ResponseBody` を付けない場合）
 
+### Next.js + Go
+
+#### やったこと
+
+- このモジュールでは **Go（`route.go`）は使っていない**。画面は Next.js の節と同じ TypeScript（React）で、ファイル構成もコードも同じ（`lib/articles.ts`、`components/Card.tsx`、`app/articles/layout.tsx`、`app/articles/page.tsx`、`app/articles/[id]/page.tsx`）
+- 違いは、フッターの文字列が `nextjs-go-wsl` なことと、Tailwind の設定（`postcss.config.mjs`）がモジュール1で済んでいて、スタイルが最初から効いたこと
+- 記事データは `lib/articles.ts` の配列（3件）。モジュール2の Go の API（`/api/articles`）とは**つながっていない**
+- 型チェック（`pnpm exec tsc --noEmit`）とビルド（`pnpm run build`）が成功。`curl` で `/articles`（200）、`/articles/1`（200）、`/articles/99`（404）を確認
+
+#### つまずいた点・ポイント
+
+- 特になし。`pnpm run build` で `✓ goRoutes` の実験的機能の警告が出るが、エラーではない
+- モジュール2の `app/api/articles/` が未追跡のままだったので、モジュール3のコミットの前に、別コミット（`00c7d92`）に分けて入れた
+- 詳細ページの `dangerouslySetInnerHTML` は固定データなので安全。ユーザー入力を保存するようになったモジュール5で、通常の出力（自動エスケープ）に変えた
+- モジュール5で、一覧と詳細は Go の API を `fetch` する形に変わり、`connection()` と `Suspense` で動的に取得する。`generateStaticParams` は外した
+- バージョン：Next.js 16.5.0 / React 19.3.1 / Tailwind CSS 4.3.3 / `@tailwindcss/postcss` ^4.3.5
+
 ---
 
 ## モジュール4：バリデーションとフォーム
@@ -2498,25 +2792,26 @@ public String show(@PathVariable Integer id, Model model) {
 
 ### 4-1. 仕組みの比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|検証の記述場所|FormRequest の `rules()`|モデルの `validates`|フォームクラスのフィールド定義（`forms.Form`）|Server Action + zod スキーマ（自作）|`#[laravel::input]` 構造体 + `#[validate(...)]`|入力構造体 + `Rules()`（`validation.For`）|フォームクラスのフィールドにアノテーション|
-|必須|`'required'`|`presence: true`|`CharField` の既定（`required=True`）|`z.string().trim().min(1, ...)`|`required`|`rule.Required`|`@NotBlank`|
-|最大100文字|`'max:100'`|`length: { maximum: 100 }`|`CharField(max_length=100)`|`.max(100, ...)`|`max_length(100)`|`rule.Max(100)`|`@Size(max = 100)`|
-|検証の呼び出し|アクション引数の型で自動（`StoreArticleRequest $request`）|`save` / `valid?`|`form.is_valid()`|`safeParse`（`formData.get` で取り出して渡す）|引数の型で自動（`Valid<StoreArticle>`）|`r.Validate[StoreArticle]()`|引数の `@Valid` + `BindingResult`|
-|許可する属性の制限|モデルの `$fillable`|Strong Parameters（`permit`）|フォームに定義したフィールドのみ|スキーマに定義（`formData.get` で明示）|入力構造体のフィールド|専用の入力構造体（モデルに直接 `Validate` しない）|フォームクラスのフィールド|
-|認可|`authorize()`（初期値 `false` → `true` に）|Pundit / CanCanCan（標準なし）|デコレータ（`@login_required` など）|Server Action 内で自前|`#[validate(anyone)]` など（無いとコンパイルエラー）|フォーム側の宣言なし（ルートのミドルウェア / ポリシー）|Spring Security（`@PreAuthorize` など）|
-|検証失敗時の応答|302 リダイレクト＋セッション|`render :new`（422）|`render(..., status=422)`|`{ errors, values }` を返して再描画（遷移なし）|302 でフォームへ（ハンドラは呼ばれない）|`web.Fail(err)` が 302|`hasErrors()` で同じビューを返す（200）|
-|入力値の復元|`old('title')` を明示|`form_with` が自動|`{{ form.title }}` が自動|`defaultValue={state.values.title}`|`old("title", "")`|`old "title" ""`|`th:field` が自動|
-|項目ごとのエラー|`@error('title')`|`errors.full_messages_for(:title)`|`form.title.errors`|`state.errors.title`|`error("title")`|`error "title"`|`th:errors="*{title}"`|
-|エラー一覧|`$errors->all()`|`errors.full_messages`|`form.errors.items`|`Object.values(state.errors).flat()`|`errors` マップ|`errors`（`.Messages` を range）|`#fields.allErrors()`|
-|日本語化|`lang/ja/validation.php` + `APP_LOCALE=ja`|`config/locales/ja.yml` + `default_locale = :ja`|`LANGUAGE_CODE = 'ja'`（同梱の翻訳）|スキーマに直接書く|ルールに `.message("...")` を直書き|ルールに `.Message("...")` を直書き|`messages_ja.properties` + `spring.web.locale=ja`|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|検証の記述場所|FormRequest の `rules()`|モデルの `validates`|フォームクラスのフィールド定義（`forms.Form`）|Server Action + zod スキーマ（自作）|`#[laravel::input]` 構造体 + `#[validate(...)]`|入力構造体 + `Rules()`（`validation.For`）|フォームクラスのフィールドにアノテーション|`route.go` の `validateArticle` 関数（Go、自作）|
+|必須|`'required'`|`presence: true`|`CharField` の既定（`required=True`）|`z.string().trim().min(1, ...)`|`required`|`rule.Required`|`@NotBlank`|`strings.TrimSpace(...) == ""`|
+|最大100文字|`'max:100'`|`length: { maximum: 100 }`|`CharField(max_length=100)`|`.max(100, ...)`|`max_length(100)`|`rule.Max(100)`|`@Size(max = 100)`|`utf8.RuneCountInString(title) > 100`|
+|検証の呼び出し|アクション引数の型で自動（`StoreArticleRequest $request`）|`save` / `valid?`|`form.is_valid()`|`safeParse`（`formData.get` で取り出して渡す）|引数の型で自動（`Valid<StoreArticle>`）|`r.Validate[StoreArticle]()`|引数の `@Valid` + `BindingResult`|`POST` ハンドラの中で自分で呼ぶ|
+|許可する属性の制限|モデルの `$fillable`|Strong Parameters（`permit`）|フォームに定義したフィールドのみ|スキーマに定義（`formData.get` で明示）|入力構造体のフィールド|専用の入力構造体（モデルに直接 `Validate` しない）|フォームクラスのフィールド|入力構造体 `articleInput` のフィールド|
+|認可|`authorize()`（初期値 `false` → `true` に）|Pundit / CanCanCan（標準なし）|デコレータ（`@login_required` など）|Server Action 内で自前|`#[validate(anyone)]` など（無いとコンパイルエラー）|フォーム側の宣言なし（ルートのミドルウェア / ポリシー）|Spring Security（`@PreAuthorize` など）|なし（今回は未実装）|
+|検証失敗時の応答|302 リダイレクト＋セッション|`render :new`（422）|`render(..., status=422)`|`{ errors, values }` を返して再描画（遷移なし）|302 でフォームへ（ハンドラは呼ばれない）|`web.Fail(err)` が 302|`hasErrors()` で同じビューを返す（200）|422 と `{"errors":{...}}`（JSON）。画面が受け取って再描画|
+|入力値の復元|`old('title')` を明示|`form_with` が自動|`{{ form.title }}` が自動|`defaultValue={state.values.title}`|`old("title", "")`|`old "title" ""`|`th:field` が自動|`useState`（Client Component）|
+|項目ごとのエラー|`@error('title')`|`errors.full_messages_for(:title)`|`form.title.errors`|`state.errors.title`|`error("title")`|`error "title"`|`th:errors="*{title}"`|`errors.title`（`useState` のエラー）|
+|エラー一覧|`$errors->all()`|`errors.full_messages`|`form.errors.items`|`Object.values(state.errors).flat()`|`errors` マップ|`errors`（`.Messages` を range）|`#fields.allErrors()`|`Object.values(errors).flat()`|
+|日本語化|`lang/ja/validation.php` + `APP_LOCALE=ja`|`config/locales/ja.yml` + `default_locale = :ja`|`LANGUAGE_CODE = 'ja'`（同梱の翻訳）|スキーマに直接書く|ルールに `.message("...")` を直書き|ルールに `.Message("...")` を直書き|`messages_ja.properties` + `spring.web.locale=ja`|Go のコードにメッセージを直書き|
 
-### 4-2. 検証失敗時の流れ（3系統）
+### 4-2. 検証失敗時の流れ（4系統）
 
 - **リダイレクト系（Laravel / Rust / Go）**: 検証NGなら `store` の中身は走らず、302 でフォームへ戻る。エラーと入力値はセッション経由で渡るので、テンプレートで `old()` / `error()` を呼ぶ
 - **再描画系（Rails / Django / Spring Boot）**: 同じテンプレートをその場で描き直す。エラーと入力値はフォームオブジェクト（モデル・`form`・`BindingResult`）が抱えているので、入力値は自動で残る。ステータスは Rails・Django が 422、Spring Boot が 200
 - **状態を返す系（Next.js）**: Server Action の戻り値 `{ errors, values }` を `useActionState` が受け取り、コンポーネントが再レンダリングされる。ページ遷移はない
+- **JSON を返す系（Next.js + Go）**: 検証は Go の `POST` ハンドラが行い、失敗すると 422 と `{"errors":{...}}` の JSON を返す。画面（Client Component）が `fetch` で受け取り、`useState` に入れて再描画する。ページ遷移はなく、検証ルールは画面側に持たない
 
 ### 4-3. 動作確認
 
@@ -2528,6 +2823,7 @@ public String show(@PathVariable Integer id, Model model) {
 |正常値|保存成功|
 
 - Rust・Go・Spring Boot は、日本語100文字（通る）と101文字（弾かれる）も確認し、バイトではなく文字で数えられていた。Rust・Go はこの4パターンを feature test として残した
+- Next.js + Go は、`curl` で6ケース（空送信 422、101文字 422、100文字 201、通常値 201、日本語100文字 201、日本語101文字 422）を確認し、バイトではなく文字で数えられていた。テストコードは書いていない。ブラウザでは、通常の入力で「記事を保存しました」まで確認した（空送信と101文字の表示は `curl` と実装で確認）
 - Django のメッセージだけ文言が違う（同梱の翻訳で「このフィールドは必須です。」）。Laravel は末尾に「。」が付く（「タイトルは必須です。」）
 
 ---
@@ -3337,6 +3633,247 @@ public Object store(
 - `@Size(max = 100)` だけでは空文字を通す。必須と最大長の両方には `@NotBlank` と併用する
 - `@Size` は Java の `String.length()`（UTF-16 のコード単位）で数える。全角日本語は1文字1単位なので日本語100文字はOK・101文字はNG。絵文字などサロゲートペアは2と数える
 
+### Next.js + Go
+
+#### やったこと
+
+- 検証は **Go（`route.go`）**、画面は **TypeScript の Client Component**。画面側には検証ルールを持たない
+- `app/api/articles/route.go` の `POST` に `validateArticle` 関数を追加（`title` は必須・空白だけも不可・最大100文字、`body` は必須・空白だけも不可）。失敗時は `422` と `{"errors":{"title":[...],"body":[...]}}`（日本語メッセージ）。通ったら前後の空白を削って保存し、`201`
+- `app/articles/new/ArticleForm.tsx`（`useState` で入力値とエラー、`fetch` で送信、`noValidate`）と `page.tsx` を作成。`app/articles/page.tsx` に「記事を作成する」リンクを追加
+- 保存は、メモリ上のスライスへの追加のまま
+
+#### Go の検証と `POST`（`app/api/articles/route.go`）
+
+```go
+package route
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"unicode/utf8"
+)
+
+type Article struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type articleInput struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+type validationErrors map[string][]string
+
+var (
+	articlesMu sync.Mutex
+	nextID     = 3
+	articles   = []Article{
+		{ID: "1", Title: "First Article", Body: "Hello from Go route handler"},
+		{ID: "2", Title: "Second Article", Body: "Routing module practice"},
+	}
+)
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+// validateArticle checks the input and returns messages per field.
+// Length is counted in characters (runes), not bytes.
+func validateArticle(input articleInput) validationErrors {
+	errs := validationErrors{}
+
+	title := strings.TrimSpace(input.Title)
+	if title == "" {
+		errs["title"] = append(errs["title"], "タイトルは必須です")
+	} else if utf8.RuneCountInString(title) > 100 {
+		errs["title"] = append(errs["title"], "タイトルは100文字以内で入力してください")
+	}
+
+	if strings.TrimSpace(input.Body) == "" {
+		errs["body"] = append(errs["body"], "本文は必須です")
+	}
+
+	return errs
+}
+
+func GET(w http.ResponseWriter, r *http.Request) {
+	articlesMu.Lock()
+	snapshot := make([]Article, len(articles))
+	copy(snapshot, articles)
+	articlesMu.Unlock()
+
+	writeJSON(w, http.StatusOK, snapshot)
+}
+
+func POST(w http.ResponseWriter, r *http.Request) {
+	var input articleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
+		return
+	}
+
+	if errs := validateArticle(input); len(errs) > 0 {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"errors": errs})
+		return
+	}
+
+	articlesMu.Lock()
+	id := strconv.Itoa(nextID)
+	nextID++
+	created := Article{
+		ID:    id,
+		Title: strings.TrimSpace(input.Title),
+		Body:  strings.TrimSpace(input.Body),
+	}
+	articles = append(articles, created)
+	articlesMu.Unlock()
+
+	writeJSON(w, http.StatusCreated, created)
+}
+```
+
+#### フォーム（`app/articles/new/ArticleForm.tsx`）
+
+```tsx
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+type FieldErrors = {
+  title?: string[];
+  body?: string[];
+};
+
+export default function ArticleForm() {
+  const [values, setValues] = useState({ title: "", body: "" });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [pending, setPending] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [failure, setFailure] = useState("");
+
+  const errorList = Object.values(errors).flat();
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setFailure("");
+
+    try {
+      const response = await fetch("/api/articles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      if (response.status === 422) {
+        const data = (await response.json()) as { errors: FieldErrors };
+        setErrors(data.errors);
+        return;
+      }
+
+      if (!response.ok) {
+        setFailure("保存に失敗しました");
+        return;
+      }
+
+      setErrors({});
+      setSaved(true);
+    } catch {
+      setFailure("通信に失敗しました");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (saved) {
+    return <p>記事を保存しました</p>;
+  }
+
+  return (
+    <>
+      {errorList.length > 0 && (
+        <div className="mb-4 rounded-lg border border-red-600 bg-red-50 p-4 text-red-700">
+          <p>入力内容に {errorList.length} 件のエラーがあります。</p>
+          <ul className="mt-2 list-disc pl-5">
+            {errorList.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {failure && <p className="mb-4 text-red-700">{failure}</p>}
+
+      {/* noValidate: ブラウザの検証を止めて、Go 側の検証結果を表示する */}
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="mb-4">
+          <label htmlFor="title" className="mb-1 block font-bold">
+            タイトル
+          </label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            value={values.title}
+            onChange={(event) => setValues({ ...values, title: event.target.value })}
+            aria-invalid={errors.title ? true : undefined}
+            className="w-full rounded border px-2 py-1"
+          />
+          {errors.title?.map((error) => (
+            <p key={error} className="mt-1 text-sm text-red-700">
+              {error}
+            </p>
+          ))}
+        </div>
+
+        <div className="mb-4">
+          <label htmlFor="body" className="mb-1 block font-bold">
+            本文
+          </label>
+          <textarea
+            id="body"
+            name="body"
+            rows={6}
+            value={values.body}
+            onChange={(event) => setValues({ ...values, body: event.target.value })}
+            aria-invalid={errors.body ? true : undefined}
+            className="w-full rounded border px-2 py-1"
+          />
+          {errors.body?.map((error) => (
+            <p key={error} className="mt-1 text-sm text-red-700">
+              {error}
+            </p>
+          ))}
+        </div>
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+        >
+          {pending ? "保存中..." : "保存する"}
+        </button>
+      </form>
+    </>
+  );
+}
+```
+
+#### つまずいた点・ポイント
+
+- 文字数は `utf8.RuneCountInString` で数える。Go の `len()` はバイト数なので、日本語100文字が300と数えられてしまう
+- Go の `map` を JSON にすると、キーは名前順に並ぶ（`422` では `body` が `title` より先に出る）。画面は項目名で引くので影響しない
+- 「入力値を残したまま、エラーを表示する」仕組みは自前（`useState`）。`required` 属性を使うと、ブラウザの検証が先に動くので、`noValidate` を付ける
+- 不正な JSON は、`422` ではなく `400` と `{"error":"invalid JSON body"}`
+- 保存はメモリ上なので、開発サーバーを再起動すると消える。この時点では、画面の一覧（`lib/articles.ts`）とも、`[id]/route.go` の記事データともつながっていない（モジュール5で解消）
+
 ---
 
 ## モジュール5：Eloquent基礎（モデルと公開スコープ）
@@ -3355,26 +3892,26 @@ public Object store(
 
 ### 5-1. 仕組みの比較
 
-|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|
-|---|---|---|---|---|---|---|---|
-|モデルとテーブル|`make:model` + マイグレーション|列追加のマイグレーション（テーブルは既存）|`models.Model` + `makemigrations`|`schema.prisma` + `prisma migrate dev`（Prisma を別途導入）|`#[model]` + マイグレーション|素の構造体 + マイグレーション|`@Entity` + `ddl-auto`（JPA が作る）|
-|クエリの書き方|`Article::where(...)`|`Article.where(...)`|`Article.objects.filter(...)`|`prisma.article.findMany({ where })`|`Article::query().filter(...)`|`db.Table("articles").Where(...)`|リポジトリのメソッド（`findBy...`）|
-|公開済みスコープ|`scopePublished()`|`scope :published`|`QuerySet.published()` + `as_manager()`|Prisma クライアント拡張の `article.published()`|`Article::published(now)`（関数）|`models.Published(now)`（関数）|リポジトリの派生クエリ|
-|現在時刻の渡し方|スコープ内で `now()`|`Time.current`（テストは `travel_to`）|`timezone.now()`（テストで固定）|`new Date()`|引数 `now`|引数 `now`|引数 `now`（コントローラは `Clock`）|
-|許可する属性（マスアサインメント）|モデルの `$fillable`|コントローラの `permit`|フォームの `Meta.fields`|zod スキーマ|`#[laravel::input(fills = Article)]`|入力構造体 + 値を自分で組み立てる|フォームクラス（DTO）のフィールド|
-|保護が無い書き方|`Article::create($request->all())`|`Article.new(params)`（例外になる）|`Article.objects.create(**kwargs)`|`prisma.article.create({ data: リクエスト全体 })`|リクエストを DB 用の構造体へそのまま渡す|`db.Values` にリクエストの値をそのまま渡す|`@ModelAttribute Article article`（エンティティを直接受ける）|
-|更新で `published_at` が送られないとき|`validated()` にキーが無ければ保持|`permit` にキーが無ければ保持|`ModelForm` が `None` で上書きするので、ビューで元の値を戻す|`formData.get` が `null` なら保持|`Sometimes<T>` で保持|`validation.Sometimes[T]` で保持|空・未送信は元の値を保持（画面から未公開に戻せない）|
-|`created_at` / `updated_at`|自動|自動|この課題のモデルには無い（`auto_now_add` で自動にできる）|`@default(now())` / `@updatedAt`|`timestamps()`|**自動ではない**（`Store` / `Update` で設定）|**自動ではない**（コントローラで設定）|
-|`map` / `filter`|コレクションの `map` / `filter`|`map` / `select`|ビューで内包表記|JSX 内で `map` / `filter`|README 参照|React（`Index.tsx`）で `map` / `filter`|ビュー側ではなくコントローラで Stream の `map` / `filter`|
+|項目|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
+|---|---|---|---|---|---|---|---|---|
+|モデルとテーブル|`make:model` + マイグレーション|列追加のマイグレーション（テーブルは既存）|`models.Model` + `makemigrations`|`schema.prisma` + `prisma migrate dev`（Prisma を別途導入）|`#[model]` + マイグレーション|素の構造体 + マイグレーション|`@Entity` + `ddl-auto`（JPA が作る）|素の構造体（`articlestore.Article`）+ 起動時の `CREATE TABLE IF NOT EXISTS`（SQLite、`modernc.org/sqlite`）|
+|クエリの書き方|`Article::where(...)`|`Article.where(...)`|`Article.objects.filter(...)`|`prisma.article.findMany({ where })`|`Article::query().filter(...)`|`db.Table("articles").Where(...)`|リポジトリのメソッド（`findBy...`）|`database/sql` に SQL を直接書く（`Query` / `QueryRow` / `Exec`）|
+|公開済みスコープ|`scopePublished()`|`scope :published`|`QuerySet.published()` + `as_manager()`|Prisma クライアント拡張の `article.published()`|`Article::published(now)`（関数）|`models.Published(now)`（関数）|リポジトリの派生クエリ|`List(now, onlyPublished)` / `Find(id, now, onlyPublished)`（`WHERE published_at IS NOT NULL AND published_at <= ?`）|
+|現在時刻の渡し方|スコープ内で `now()`|`Time.current`（テストは `travel_to`）|`timezone.now()`（テストで固定）|`new Date()`|引数 `now`|引数 `now`|引数 `now`（コントローラは `Clock`）|引数 `now`（ハンドラは `time.Now().UTC()`）|
+|許可する属性（マスアサインメント）|モデルの `$fillable`|コントローラの `permit`|フォームの `Meta.fields`|zod スキーマ|`#[laravel::input(fills = Article)]`|入力構造体 + 値を自分で組み立てる|フォームクラス（DTO）のフィールド|入力構造体 `Input`（`title` / `body` / `published_at`）。他のキーは無視される|
+|保護が無い書き方|`Article::create($request->all())`|`Article.new(params)`（例外になる）|`Article.objects.create(**kwargs)`|`prisma.article.create({ data: リクエスト全体 })`|リクエストを DB 用の構造体へそのまま渡す|`db.Values` にリクエストの値をそのまま渡す|`@ModelAttribute Article article`（エンティティを直接受ける）|リクエストの JSON を `Article` 構造体にそのまま `Decode` する（`id` や `created_at` が入る）|
+|更新で `published_at` が送られないとき|`validated()` にキーが無ければ保持|`permit` にキーが無ければ保持|`ModelForm` が `None` で上書きするので、ビューで元の値を戻す|`formData.get` が `null` なら保持|`Sometimes<T>` で保持|`validation.Sometimes[T]` で保持|空・未送信は元の値を保持（画面から未公開に戻せない）|`json.RawMessage` で「省略」と `null` を区別。省略なら保持、`null` なら未公開に戻す|
+|`created_at` / `updated_at`|自動|自動|この課題のモデルには無い（`auto_now_add` で自動にできる）|`@default(now())` / `@updatedAt`|`timestamps()`|**自動ではない**（`Store` / `Update` で設定）|**自動ではない**（コントローラで設定）|**自動ではない**（`Create` / `Update` で設定。JSON では Unix 秒の整数）|
+|`map` / `filter`|コレクションの `map` / `filter`|`map` / `select`|ビューで内包表記|JSX 内で `map` / `filter`|README 参照|React（`Index.tsx`）で `map` / `filter`|ビュー側ではなくコントローラで Stream の `map` / `filter`|React（`app/articles/page.tsx`）で `map` / `filter`|
 
 ### 5-2. 画面から作って初めて分かる不具合（日時まわり）
 
-テストはすべて通っていたのに、ブラウザで試して初めて分かった不具合が、Go と Spring Boot の作業で見つかった。ORM が自動で入れてくれるものは、自分で書く系統（Go・Spring Boot）では抜けやすい。
+テストはすべて通っていたのに、ブラウザで試して初めて分かった不具合が、Go と Spring Boot の作業で見つかった。ORM が自動で入れてくれるものは、自分で書く系統（Go・Spring Boot）では抜けやすい。Next.js + Go は、`Create` / `Update` の中で日時を設定する作りにし、テストでも確認したので、この不具合は出なかった。
 
-- **`created_at` / `updated_at` が `NULL` のまま**（Go）：`Store` が設定しておらず、画面から作った記事の詳細が 404 になった。テストは、データを作るときに日時を手で入れていたので気づけなかった。Spring Boot は最初からコントローラで `Clock` から設定し、`nullable = false` にした
-- **`datetime-local` の値にタイムゾーンが無い**：ブラウザは `2026-12-06T09:22` のように、タイムゾーンも秒も無い値を送る。Laravel・Rails は日時の型が自動で解釈する。Django は `DateTimeInput(format="%Y-%m-%dT%H:%M")`、Spring Boot は `@DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")` を指定する。Go は検証で「must be a valid date」になったため、`Create.tsx` / `Edit.tsx` で送る前に `toISOString()` で変換し、空なら項目ごと送らない形にした
-- **編集画面の初期値**：サーバーの日時（`...Z` 付き）は、そのままでは `datetime-local` の欄に入らない。Go は `Edit.tsx` で、ブラウザのローカル時刻の `YYYY-MM-DDTHH:mm` に変換して欄に入れる。Spring Boot は `th:field` が `@DateTimeFormat` と同じ形式で自動で出す
-- **更新で公開日時が消えないか**：編集フォームで公開日時の欄が空のまま送られると、`NULL` に戻る恐れがある。Django は `ModelForm` が上書きするためビューで戻し、Next.js・Rust・Go は「送られなかったら保持」にした。Spring Boot は空でも元の値を保持するので、画面から未公開に戻せない
+- **`created_at` / `updated_at` が `NULL` のまま**（Go）：`Store` が設定しておらず、画面から作った記事の詳細が 404 になった。テストは、データを作るときに日時を手で入れていたので気づけなかった。Spring Boot は最初からコントローラで `Clock` から設定し、`nullable = false` にした。Next.js + Go は、最初から `Create` / `Update` の中で設定し、テストで `NULL` でないことを確認した
+- **`datetime-local` の値にタイムゾーンが無い**：ブラウザは `2026-12-06T09:22` のように、タイムゾーンも秒も無い値を送る。Laravel・Rails は日時の型が自動で解釈する。Django は `DateTimeInput(format="%Y-%m-%dT%H:%M")`、Spring Boot は `@DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")` を指定する。Go は検証で「must be a valid date」になったため、`Create.tsx` / `Edit.tsx` で送る前に `toISOString()` で変換し、空なら項目ごと送らない形にした。Next.js + Go は、Go と同じく送る前に `toISOString()` で変換するが、空なら `null` を送る（未公開に戻せる）
+- **編集画面の初期値**：サーバーの日時（`...Z` 付き）は、そのままでは `datetime-local` の欄に入らない。Go は `Edit.tsx` で、ブラウザのローカル時刻の `YYYY-MM-DDTHH:mm` に変換して欄に入れる。Spring Boot は `th:field` が `@DateTimeFormat` と同じ形式で自動で出す。Next.js + Go も `EditForm.tsx` の `toLocalInput` で、同じ形（`YYYY-MM-DDTHH:mm`）に変換して欄に入れる
+- **更新で公開日時が消えないか**：編集フォームで公開日時の欄が空のまま送られると、`NULL` に戻る恐れがある。Django は `ModelForm` が上書きするためビューで戻し、Next.js・Rust・Go は「送られなかったら保持」にした。Spring Boot は空でも元の値を保持するので、画面から未公開に戻せない。Next.js + Go は、`json.RawMessage` で「省略」と `null` を区別し、省略なら保持、`null` なら未公開に戻す
 
 ### 5-3. 動作確認
 
@@ -3388,10 +3925,10 @@ public Object store(
 |異常系：`id` や任意の列を混ぜる|例外にならず、無視される（自動採番の `id` のまま）|
 |既存のバリデーション（モジュール4）|空送信・101文字のエラーがそのまま出る|
 
-- テスト件数：Laravel 16、Rails 24（既存分7を含む）、Django 23、Next.js 10（Vitest）、Rust 14（うち `tests/articles.rs` が12）、Go 16、Spring Boot 20
-- Laravel・Rails・Django は、curl とテストで確認した。Next.js・Rust・Go・Spring Boot は、ブラウザで「作成 → 表示 → 編集 → 更新 → 全件一覧のバッジ」まで確認した
-- 現在時刻の固定は、Rails が `travel_to`、Django が `timezone.now()` の固定、Rust・Go・Spring Boot が引数 `now`（Spring Boot は加えて `Clock` の Bean を差し替え）
-- 確認後は、開発サーバーを止め、確認で作った記事が入った DB を元に戻す。Rust・Go は `database/database.sqlite` が追跡対象なので `git restore` で戻す
+- テスト件数：Laravel 16、Rails 24（既存分7を含む）、Django 23、Next.js 10（Vitest）、Rust 14（うち `tests/articles.rs` が12）、Go 16、Spring Boot 20、Next.js + Go 3（`go test`。`internal/articlestore` のテスト関数の数）
+- Laravel・Rails・Django は、curl とテストで確認した。Next.js・Rust・Go・Spring Boot は、ブラウザで「作成 → 表示 → 編集 → 更新 → 全件一覧のバッジ」まで確認した。Next.js + Go は、`curl` でも作成・一覧・`?all=1`・更新・削除を確認し、ブラウザで下書き・公開・公開予定の作成、公開一覧、管理一覧のバッジ、編集・更新・削除まで確認した
+- 現在時刻の固定は、Rails が `travel_to`、Django が `timezone.now()` の固定、Rust・Go・Spring Boot が引数 `now`（Spring Boot は加えて `Clock` の Bean を差し替え）。Next.js + Go も引数 `now`
+- 確認後は、開発サーバーを止め、確認で作った記事が入った DB を元に戻す。Rust・Go は `database/database.sqlite` が追跡対象なので `git restore` で戻す。Next.js + Go は `data/app.db` が `.gitignore` の対象なので、削除して戻す
 
 > **ノート：この章のコードは抜粋**
 >
@@ -3793,6 +4330,119 @@ public Clock clock() {
 - フォームから PUT / DELETE を送るには、`<input type="hidden" name="_method">` と `spring.mvc.hiddenmethod.filter.enabled=true` が要る
 - H2 のインメモリ DB と `ddl-auto=create-drop` なので、起動のたびにテーブルが作り直される。実運用では Flyway などでマイグレーションを管理する
 
+### Next.js + Go
+
+#### Go のモデルとスコープ（`internal/articlestore/store.go`）
+
+SQLite（`modernc.org/sqlite`）に保存し、共通の保存処理を `internal/articlestore` に切り出した。`app/api/articles/route.go` と `[id]/route.go` の両方が、これを import して使う。
+
+```go
+type Article struct {
+	ID          int64      `json:"id"`
+	Title       string     `json:"title"`
+	Body        string     `json:"body"`
+	PublishedAt *time.Time `json:"published_at"`
+	CreatedAt   int64      `json:"created_at"`
+	UpdatedAt   int64      `json:"updated_at"`
+}
+
+type Input struct {
+	Title       string          `json:"title"`
+	Body        string          `json:"body"`
+	PublishedAt json.RawMessage `json:"published_at"`
+}
+```
+
+公開済みだけを取り出すスコープは、SQL の条件で書く（`now` は引数。`<=` なので、現在時刻ちょうどは含み、1秒後は含まない）。
+
+```go
+const q = `
+SELECT id, title, body, published_at, created_at, updated_at
+FROM articles
+WHERE published_at IS NOT NULL AND published_at <= ?
+ORDER BY published_at DESC, id DESC`
+rows, err = s.db.Query(q, now.UTC().Unix())
+```
+
+#### マスアサインメント対策と `published_at` の扱い
+
+受け取るのは `Input`（`title` / `body` / `published_at`）だけ。JSON に `id` や `created_at` が混ざっても、`json.Decoder` が構造体に無いキーを捨てるので、保存されない。`published_at` は `json.RawMessage` で受け、「省略」と `null` を区別する。
+
+```go
+// ParsePublishedAtForUpdate returns:
+// - changed=false: published_at omitted in JSON -> keep existing value
+// - changed=true, val=nil: published_at explicitly null -> unpublish
+// - changed=true, val!=nil: published_at set to parsed RFC3339 time
+func ParsePublishedAtForUpdate(raw json.RawMessage) (val *time.Time, changed bool, err error) {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" {
+		return nil, false, nil
+	}
+	if trimmed == "null" {
+		return nil, true, nil
+	}
+	var str string
+	if err := json.Unmarshal(raw, &str); err != nil {
+		return nil, false, ErrInvalidPublished
+	}
+	t, err := parseRFC3339(str)
+	if err != nil {
+		return nil, false, ErrInvalidPublished
+	}
+	return &t, true, nil
+}
+```
+
+更新で、省略なら現在値を保持し、`updated_at` が進むようにしている部分。
+
+```go
+	var pubUnix sql.NullInt64
+	if hasPublished {
+		if publishedAt != nil {
+			pubUnix = sql.NullInt64{Int64: publishedAt.UTC().Unix(), Valid: true}
+		}
+	} else if current.PublishedAt != nil {
+		pubUnix = sql.NullInt64{Int64: current.PublishedAt.UTC().Unix(), Valid: true}
+	}
+
+	updatedUnix := now.UTC().Unix()
+	if updatedUnix <= current.UpdatedAt {
+		updatedUnix = current.UpdatedAt + 1
+	}
+```
+
+#### 画面（日時の変換）
+
+```tsx
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function toIsoOrNull(v: string): string | null {
+  const t = v.trim();
+  if (!t) return null;
+  const d = new Date(t);
+  return Number.isNaN(d.getTime()) ? t : d.toISOString();
+}
+```
+
+#### つまずいた点・ポイント
+
+- 保存は SQLite。ORM は無く、`database/sql` に SQL を直接書く。`created_at` / `updated_at` は自動ではなく、`Create` / `Update` の中で設定する（JSON では Unix 秒の整数で返る）
+- `route.go` のパッケージ（`package route`）はディレクトリごとに別なので、データを共有するには、別パッケージ（`nextjs-go-wsl/internal/articlestore`）に切り出して import する。これで、モジュール2・4の「記事データが別変数で共有されない」が解消した
+- 画面の `lib/articles.ts` は、Go の API を `fetch` する関数に変わった。ベース URL は `API_BASE_URL`（未設定なら `http://localhost:3000`）。リクエストごとに取得するページは、`connection()` と `Suspense` で動的にする
+- 公開前の記事は、`/articles/[id]` では 404。管理一覧と編集画面は、`?all=1` で取得する
+- 本文は、ユーザー入力を保存するようになったので、通常の出力（自動エスケープ）にした
+- ESLint の `react-hooks/purity` が、`app/articles/admin/page.tsx` のレンダー中の `Date.now()` に出た。データ取得の関数（`loadAdminData()`）の中へ移して解消した
+- WSL の端末に複数行を貼ると、`cat <<'EOF'` が途中で途切れた。`printf '%s\n'` による1行コマンドに切り替えた
+- `pnpm run dev` を止めても、`next-server` の子プロセスがポート 3000 を握ったままだった。`ss -ltnp` で子の PID を確認して `kill` した
+- テストは `internal/articlestore/store_test.go` の3つのテスト関数（CRUD と日時 / 公開スコープと並び順 / マスアサインメントと `published_at` の遷移）。`route.go` は単体では動かないので、保存処理に集中して書いた
+- `go.mod` では、`modernc.org/sqlite` が `// indirect` の表記になっているが、ビルドとテストは通っている
+- 確認用の `curl` では、タイトル101文字の `422` と、存在しない id の `404` は記録していない（マスアサインメントはユニットテストで確認）
+
 ---
 
 ## つまずき早見表（症状 → 対処）
@@ -3814,13 +4464,13 @@ public Clock clock() {
 |貼り付けたコードのインデントでファイルが壊れた|ターミナルがタブを補完として解釈|スペースで書いて `gofmt -w` で整形|Go（シェル全般）|
 |`route:list` にルート名が出ない|Rust 版の仕様|そのまま（Go 版は出る）|Rust|
 |パスワードが平文で保存された|Go・Spring Boot・Rails（`password:string` 列）はハッシュ化しない|保存前に自分でハッシュ化する|Go / Spring Boot / Rails|
-|Tailwind のスタイルが効かない。build で `Unknown at rule: @theme`|`postcss.config.mjs` が無い|`npm install -D @tailwindcss/postcss` と `postcss.config.mjs` を作成|Next.js|
+|Tailwind のスタイルが効かない。build で `Unknown at rule: @theme`|`postcss.config.mjs` が無い|`npm install -D @tailwindcss/postcss` と `postcss.config.mjs` を作成|Next.js / Next.js + Go|
 |Blade の構文エラーを事前に調べたい|—|`php artisan view:cache`（確認後 `php artisan view:clear`）|Laravel|
 |サーバーを立てずに ERB の出力を確認したい|—|`bin/rails runner "puts ArticlesController.render(:index, assigns: {...})"`|Rails|
 |`cargo build` / `go build` が通るのにビューでエラー|テンプレートは文字列でコンパイル対象外|起動してブラウザで確認（デバッグモードで原因ファイル・行が出る）|Rust / Go|
 |`route()` でエラー|Rust はハンドラのパス（`articles::show`）、Go はルート名（`articles.show`）を渡す|名前の指定方法を合わせる|Rust / Go|
 |ビューでフィールドが読めない|小文字始まりのフィールドは読めない|構造体のフィールドを大文字始まりにする|Go|
-|エスケープなしで出したい|通常出力は自動エスケープ|Blade `{!! !!}` / Rails `raw` / Django `\|safe` / Next.js `dangerouslySetInnerHTML` / Rust `\|safe` / Go `template.HTML` / Spring Boot `th:utext`（信頼できる HTML のみ）|全部|
+|エスケープなしで出したい|通常出力は自動エスケープ|Blade `{!! !!}` / Rails `raw` / Django `\|safe` / Next.js / Next.js + Go `dangerouslySetInnerHTML` / Rust `\|safe` / Go `template.HTML` / Spring Boot `th:utext`（信頼できる HTML のみ）|全部|
 |H2 で `user` テーブルが作れない / SQL エラー|`user` は H2 の予約語|`@Table(name = "users")` でテーブル名を変更|Spring Boot|
 |Spring Boot の import エラー|アノテーションの import 文が不足|`@ResponseBody`、`@PostMapping` 等の import を追加|Spring Boot|
 |404 ページに `reason` のメッセージが出ない|Spring Boot は既定でエラーメッセージを出さない|`application.properties` に `server.error.include-message=always`|Spring Boot|
@@ -3849,4 +4499,12 @@ public Clock clock() {
 |`raw @article[:body]` で Brakeman が XSS を警告する|ユーザー入力をそのまま出力している|`sanitize @article[:body]` にする|Rails|
 |`Article::query()` の戻り値の型でコンパイルエラー|戻り値は `laravel::db::Builder<Article>`|`Query` ではなく `Builder<Article>` と書く|Rust|
 |動作確認のあと、`database/database.sqlite` が変更扱いになる|DB ファイルが追跡対象で、確認用の記事が入った|`git restore database/database.sqlite` で戻す（コミットしない）|Rust / Go|
-|`$fillable` / `permit` に無い項目を渡しても例外が出ない|黙って捨てられる|保存後の DB の値で確認する|Laravel / Rails|
+|`$fillable` / `permit` に無い項目を渡しても例外が出ない|黙って捨てられる|保存後の DB の値で確認する|Laravel / Rails / Next.js + Go（`Input` に無いキーは `Decode` で捨てられる）|
+|`route.go` がビルドできない・生成コードと衝突する|`package main` にした、または予約名の `zz_next_route_*.go` を作った|`package route` にし、`main` 関数を書かず、予約名のファイルを作らない|Next.js + Go|
+|外部パッケージ（`modernc.org/sqlite` など）が解決できない|ビルド中に自動では取得されない|事前に `go get`（`go.mod` に入る）|Next.js + Go|
+|`go run` / `go test` で `route.go` を直接動かせない|Next.js が生成するラッパーが無い|動作確認は `pnpm run dev` + `curl`。共通コードは `internal/` に切り出して `go test` する|Next.js + Go|
+|`route.go` どうしでデータを共有できない|`app/api/articles/` と `[id]/` は別パッケージ（別変数）|別パッケージ（`internal/articlestore`）に切り出して import する|Next.js + Go|
+|Server Component から Go の API を `fetch` する|相対 URL は使えず、ビルド時の事前レンダリングでも実行される|`API_BASE_URL` の絶対 URL を使い、`connection()` と `Suspense` で動的にする|Next.js + Go|
+|ESLint `react-hooks/purity` のエラー|レンダー中に `Date.now()` を呼んだ|データ取得の関数（`loadAdminData()`）の中へ移す|Next.js + Go|
+|`pnpm run dev` を止めてもポート 3000 が空かない|`next-server` の子プロセスが残る|`ss -ltnp` で PID を確認して `kill`|Next.js / Next.js + Go|
+|WSL の端末に複数行を貼ると `cat <<'EOF'` が途中で切れる|端末への複数行の貼り付けが途中で途切れる|`printf '%s\n'` による1行コマンドに切り替える|Next.js + Go（シェル全般）|
