@@ -70,8 +70,8 @@ WSL2（Ubuntu）上で、8つのフレームワークを同じ課題で学んだ
 |Rust|Laravel の使い心地のまま Rust で書く。型が厳しく、コンパイルが必要|
 |Go|Laravel の使い心地のまま Go で書く。コンパイルが速く、構文が素直|
 |Spring Boot|アノテーションで設定する Java のフルスタック。JPA で ORM、Thymeleaf でテンプレート|
-
 |Next.js+Go|Next.js の API だけを Go（`route.go`）で書く実験的機能。画面は TypeScript のまま|
+
 ### コマンド早見表
 
 |やること|Laravel|Rails|Django|Next.js|Rust|Go|Spring Boot|Next.js+Go|
